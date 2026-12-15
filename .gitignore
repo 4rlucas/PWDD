@@ -1,0 +1,10 @@
+# Relatorios locais e dados de hardware
+[Rr]elatorios/
+[Rr]eports/
+Diagnostico.txt
+Inventario.csv
+# Arquivos temporarios
+*.tmp
+*.log
+Thumbs.db
+.DS_Store

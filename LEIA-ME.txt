@@ -1,0 +1,21 @@
+VERIFICADOR DE DRIVERS - Windows 10 / 11
+
+1. Extraia a pasta inteira do ZIP para o pendrive.
+2. No computador a verificar, abra Executar_Diagnostico.bat.
+3. Se a consulta falhar por permissao, execute como administrador.
+4. Veja o resumo na tela. Os relatorios ficam na pasta Relatorios,
+   ao lado dos scripts (ou na pasta TEMP, se nao puder gravar).
+5. Diagnostico.txt lista as pendencias e o inventario resumido.
+   Inventario.csv contem versao, fornecedor, INF e IDs de hardware.
+
+O script roda offline, consulta o Windows e nao instala, atualiza,
+remove ou altera drivers. O BAT usa ExecutionPolicy Bypass somente
+no processo PowerShell que executa o script, sem alterar a politica
+permanente do computador. Nao contorna restricoes corporativas.
+
+OK significa que o Windows nao informou erro PnP; nao e uma garantia
+ de funcionamento ou de versao ideal. Drivers Microsoft nativos
+podem ser corretos. Dispositivos nao enumerados nao sao detectados.
+A verificacao de driver generico e limitada ao video basico.
+Dispositivos desabilitados sao separados dos drivers ausentes.
+Os relatorios podem conter nome do computador e IDs de hardware.
