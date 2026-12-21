@@ -1,0 +1,15 @@
+name: PWDD Windows tests
+on:
+  push:
+    branches: [main, feat/pre-pos-formatacao]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell syntax and offline comparison
+        shell: powershell
+        run: .\tests\Test-PWDD.ps1

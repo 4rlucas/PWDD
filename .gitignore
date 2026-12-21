@@ -3,6 +3,12 @@
 [Rr]eports/
 Diagnostico.txt
 Inventario.csv
+Inventario_Pos.csv
+Comparacao.csv
+Hardware.json
+Manifesto_SHA256.csv
+PWDD-Backup*/
+PWDD-Backup*.zip
 # Arquivos temporarios
 *.tmp
 *.log
