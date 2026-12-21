@@ -82,3 +82,6 @@ try {
     }
 }
 Write-Host 'Testes de validacao de backup aprovados.' -ForegroundColor Green
+
+# GitHub Actions otherwise propagates the last expected child-process failure.
+exit 0
