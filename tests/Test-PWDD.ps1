@@ -44,3 +44,41 @@ try {
     Assert-Equal @(Import-PwddInventory $path).Count 1 'CSV com ponto e virgula'
 } finally { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force } }
 Write-Host 'Sintaxe e testes de comparacao/importacao aprovados.' -ForegroundColor Green
+
+# Simula um backup extraido, sem drivers reais, e verifica a CLI em modo somente leitura.
+$fake = Join-Path ([IO.Path]::GetTempPath()) ('pwdd-test-' + [guid]::NewGuid().ToString('N'))
+$fakeDrivers = Join-Path $fake 'Drivers'
+$fakeCsv = Join-Path $fake 'Inventario.csv'
+$fakeInf = Join-Path $fakeDrivers 'dummy.inf'
+$fakeManifest = Join-Path $fake 'Manifesto_SHA256.csv'
+try {
+    New-Item -ItemType Directory -Path $fake | Out-Null
+    New-Item -ItemType Directory -Path $fakeDrivers | Out-Null
+    $before | Export-Csv -LiteralPath $fakeCsv -NoTypeInformation -Encoding UTF8
+    'Driver fixture - nunca instalar' | Set-Content -LiteralPath $fakeInf -Encoding ASCII
+    $script = Join-Path $root 'PWDD.ps1'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Modo Validar -Caminho $fake
+    Assert-Equal $LASTEXITCODE 0 'Validacao estrutural legada'
+    @(foreach ($file in @($fakeCsv,$fakeInf)) {
+        $item = Get-Item -LiteralPath $file
+        [pscustomobject]@{
+            Caminho = $item.FullName.Substring($fake.Length).TrimStart('\')
+            Bytes = $item.Length
+            SHA256 = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+        }
+    }) | Export-Csv -LiteralPath $fakeManifest -NoTypeInformation -Encoding UTF8
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Modo Validar -Caminho $fake
+    Assert-Equal $LASTEXITCODE 0 'Validacao do manifesto'
+    'Alterado' | Add-Content -LiteralPath $fakeInf -Encoding ASCII
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Modo Validar -Caminho $fake
+    Assert-Equal $LASTEXITCODE 1 'Deteccao de arquivo alterado'
+    Remove-Item -LiteralPath $fakeInf -Force
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Modo Validar -Caminho $fake
+    Assert-Equal $LASTEXITCODE 1 'Deteccao de arquivo ausente'
+} finally {
+    # Apenas arquivos e diretorios temporarios criados no proprio teste.
+    foreach ($path in @($fakeInf,$fakeManifest,$fakeCsv,$fakeDrivers,$fake)) {
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+    }
+}
+Write-Host 'Testes de validacao de backup aprovados.' -ForegroundColor Green
